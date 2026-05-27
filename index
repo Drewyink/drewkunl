@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Drew Kunle, Decentralized AI &amp; Digital Trust</title>
+<meta name="description" content="Drew Kunle, speaker, workshop leader, and enterprise innovation consultant on Decentralized AI and Digital Trust. Founder & CEO of Echolink Solutions." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #07080c;
+    --bg-deep: #04050a;
+    --bg-card: #0e1018;
+    --fg: #ffffff;
+    --fg-dim: #c8ccd9;
+    --fg-mute: #9aa0b3;
+    --teal: #5eead4;
+    --teal-bright: #ccfbf1;
+    --teal-deep: #14b8a6;
+    --amber: #fcd34d;
+    --red: #fca5a5;
+    --line: rgba(233, 234, 240, 0.1);
+    --line-bright: rgba(94, 234, 212, 0.28);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+  }
+  ::selection { background: var(--teal); color: var(--bg-deep); }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Geist', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 200;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    opacity: 0.55;
+  }
+
+  /* ============ THE NETWORK CANVAS — THE STAR OF THE SHOW ============ */
+  #network {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ============ STATUS BAR ============ */
+  .status-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(4, 5, 10, 0.65);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  .status-os {
+    color: var(--teal);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .status-os::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--teal);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--teal);
+    animation: pulse-dot 1.6s ease-in-out infinite;
+  }
+  .status-time {
+    color: var(--teal-bright);
+    font-variant-numeric: tabular-nums;
+    margin-left: 0.4rem;
+  }
+  .status-state {
+    color: var(--amber);
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  @media (max-width: 720px) {
+    .status-bar { font-size: 0.62rem; padding: 0.4rem 0.9rem; gap: 0.5rem; }
+    .status-left, .status-right { gap: 0.7rem; }
+    .status-hide { display: none; }
+  }
+
+  /* ============ NAV ============ */
+  nav {
+    position: fixed;
+    top: 32px;
+    left: 0;
+    right: 0;
+    z-index: 99;
+    padding: 0.85rem 1.5rem;
+    background: rgba(7, 8, 12, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: var(--fg);
+    z-index: 2;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .brand-mark svg {
+    width: 100%;
+    height: 100%;
+    animation: brand-spin 22s linear infinite;
+  }
+  @keyframes brand-spin {
+    from { transform: rotate(0deg); } to { transform: rotate(360deg); }
+  }
+  .brand-text {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+  .brand-text em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 400;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .nav-links a {
+    color: var(--fg);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+    padding: 0.3rem 0;
+    font-weight: 500;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: var(--teal-bright);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    transform-origin: left;
+  }
+  .nav-links a:hover {
+    color: var(--teal-bright);
+  }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-cta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.55rem 1.1rem;
+    background: var(--teal);
+    color: var(--bg-deep);
+    text-decoration: none;
+    border-radius: 100px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nav-cta:hover {
+    background: var(--teal-bright);
+    box-shadow: 0 0 24px rgba(94, 234, 212, 0.45);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    nav { padding: 0.7rem 1rem; }
+  }
+
+  /* ============ MAIN ============ */
+  main {
+    position: relative;
+    z-index: 10;
+    padding-top: 70px;
+  }
+  section {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: calc(100vh - 70px);
+    padding: 4rem 1.5rem 6rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--line-bright);
+    border-radius: 100px;
+    background: rgba(94, 234, 212, 0.04);
+    backdrop-filter: blur(8px);
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse-dot 1.6s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--teal);
+  }
+
+  h1.hero-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(2.6rem, 8vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 2.5rem;
+    max-width: 1100px;
+    color: var(--fg);
+  }
+  h1.hero-title .line { display: block; }
+  h1.hero-title em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 300;
+  }
+  h1.hero-title .strike {
+    position: relative;
+    display: inline-block;
+  }
+  h1.hero-title .strike::after {
+    content: '';
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: 53%;
+    height: 4px;
+    background: var(--red);
+    transform-origin: left;
+    animation: strike-in 1.4s 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  @keyframes strike-in {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  .hero-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    line-height: 1.9;
+    margin-bottom: 3rem;
+    max-width: 100%;
+    font-weight: 500;
+  }
+  .hero-meta .roles-line {
+    display: block;
+    white-space: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.2rem;
+  }
+  .hero-meta .roles-line::-webkit-scrollbar { display: none; }
+  .hero-meta .role {
+    color: var(--teal-bright);
+    font-weight: 600;
+  }
+  .hero-meta .sep {
+    color: var(--teal);
+    margin: 0 0.65rem;
+    opacity: 0.6;
+  }
+  .hero-meta .credentials {
+    color: var(--fg);
+    font-weight: 500;
+    display: block;
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 640px) {
+    .hero-meta { font-size: 0.78rem; }
+    .hero-meta .sep { margin: 0 0.4rem; }
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 4rem;
+  }
+  .btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1rem 1.6rem;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    border-radius: 100px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1px solid;
+  }
+  .btn-primary {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg-deep);
+  }
+  .btn-primary:hover {
+    background: var(--teal-bright);
+    border-color: var(--teal-bright);
+    box-shadow: 0 0 32px rgba(94, 234, 212, 0.4);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    border-color: var(--line-bright);
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: rgba(94, 234, 212, 0.05);
+  }
+  .btn .arrow {
+    transition: transform 0.2s;
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  /* Scroll hint */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    animation: fadeBob 2.4s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 24px;
+    background: linear-gradient(to bottom, var(--teal-bright), transparent);
+  }
+  @keyframes fadeBob {
+    0%, 100% { opacity: 0.75; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
+  }
+  @media (max-width: 720px) { .scroll-hint { display: none; } }
+
+  /* ============ SECTION CHROME ============ */
+  .module {
+    padding: 8rem 1.5rem;
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .module-header {
+    margin-bottom: 4rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2rem;
+    align-items: end;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .module-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 2.6;
+    font-weight: 500;
+  }
+  .module-id .num {
+    color: var(--teal-bright);
+    font-weight: 700;
+  }
+  .module-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 4.8vw, 3.8rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .module-title em {
+    font-style: italic;
+    color: var(--teal);
+    font-weight: 300;
+  }
+  .module-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--fg-dim);
+    text-align: right;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 2.6;
+    font-weight: 500;
+  }
+  .module-meta .ok { color: var(--teal); }
+  @media (max-width: 800px) {
+    .module-header { grid-template-columns: 1fr; gap: 0.4rem; padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+    .module-meta { text-align: left; line-height: 1.6; }
+    .module-id { line-height: 1.6; }
+    .module { padding: 5rem 1.25rem; }
+  }
+
+  /* ============ PILLARS ============ */
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    backdrop-filter: blur(4px);
+    background: rgba(7, 8, 12, 0.4);
+  }
+  .pillar {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 1.75rem 1.25rem;
+    position: relative;
+    transition: background 0.3s;
+    overflow: hidden;
+  }
+  .pillar:hover {
+    background: rgba(94, 234, 212, 0.05);
+  }
+  .pillar::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0;
+    background: var(--teal);
+    transition: width 0.4s ease;
+  }
+  .pillar:hover::after { width: 100%; }
+  .pillar .p-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--teal);
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+  .pillar .p-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.5rem;
+  }
+  .pillar .p-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  @media (max-width: 900px) {
+    .pillars-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .pillars-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============ ABOUT ============ */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .about-prose {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--fg);
+  }
+  .about-prose p { margin-bottom: 1.5rem; color: var(--fg); }
+  .about-prose .lead {
+    font-size: 1.7rem;
+    line-height: 1.35;
+    color: var(--teal-bright);
+    font-style: italic;
+    font-weight: 400;
+    border-left: 2px solid var(--teal);
+    padding-left: 1.5rem;
+    margin: 2.5rem 0;
+  }
+  .about-aside {
+    border: 1px solid var(--line);
+    background: rgba(14, 16, 24, 0.5);
+    backdrop-filter: blur(12px);
+    padding: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    border-radius: 4px;
+  }
+  .about-aside h4 {
+    font-family: inherit;
+    font-size: 0.7rem;
+    color: var(--teal);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .about-aside dl { display: grid; gap: 1rem; }
+  .about-aside .row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.8rem;
+    align-items: baseline;
+  }
+  .about-aside dt {
+    color: var(--fg-dim);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .about-aside dd {
+    color: var(--fg);
+    text-align: right;
+    font-weight: 600;
+  }
+  .about-aside dd .acc { color: var(--teal); }
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+
+  /* ============ CLIENT MARQUEE ============ */
+  .clients-marquee {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    padding: 2.5rem 0;
+    background: rgba(4, 5, 10, 0.5);
+    backdrop-filter: blur(6px);
+    position: relative;
+    z-index: 10;
+  }
+  .clients-track {
+    display: flex;
+    gap: 5rem;
+    align-items: center;
+    animation: marquee 35s linear infinite;
+    width: max-content;
+    padding-left: 5rem;
+  }
+  .clients-track span {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 2.1rem;
+    color: var(--fg);
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+    transition: color 0.3s;
+  }
+  .clients-track span:hover { color: var(--teal-bright); }
+  .clients-track .div {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--teal);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ============ WORKSHOP SERIES ============ */
+  .workshops-banner {
+    border: 1px solid var(--line-bright);
+    background:
+      linear-gradient(135deg, rgba(94, 234, 212, 0.06) 0%, transparent 60%),
+      rgba(14, 16, 24, 0.4);
+    backdrop-filter: blur(8px);
+    padding: 2.5rem 2rem;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    border-radius: 4px;
+  }
+  .workshops-banner::before {
+    content: 'WORKSHOP SERIES';
+    position: absolute;
+    top: -40px;
+    left: -10px;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 10rem;
+    color: rgba(94, 234, 212, 0.03);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .workshops-banner .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .workshops-banner h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    position: relative;
+  }
+  .workshops-banner h2 em { font-style: italic; color: var(--teal); }
+
+  .workshops-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+    background: rgba(7, 8, 12, 0.4);
+    backdrop-filter: blur(4px);
+  }
+  .workshop {
+    padding: 1.75rem 1.25rem 1.5rem;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+  }
+  .workshop:hover {
+    background: rgba(94, 234, 212, 0.04);
+  }
+  .workshop:hover .w-arrow { color: var(--teal); transform: translate(2px, -2px); }
+  .workshop .w-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--teal);
+    margin-bottom: 1.4rem;
+    letter-spacing: 0.1em;
+  }
+  .workshop .w-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: auto;
+    padding-bottom: 1rem;
+  }
+  .workshop .w-title em { font-style: italic; color: var(--teal); font-weight: 400; }
+  .workshop .w-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--line);
+    font-weight: 500;
+  }
+  .w-arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    color: var(--fg-mute);
+    transition: all 0.3s;
+  }
+  .workshop.flagship {
+    background:
+      linear-gradient(135deg, rgba(94, 234, 212, 0.08), transparent 70%),
+      rgba(7, 8, 12, 0.4);
+  }
+  .workshop.flagship::before {
+    content: 'FLAGSHIP';
+    position: absolute;
+    top: 1.5rem;
+    right: 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--bg-deep);
+    background: var(--teal);
+    padding: 0.18rem 0.45rem;
+    letter-spacing: 0.12em;
+    border-radius: 100px;
+    font-weight: 700;
+  }
+  .workshop.flagship .w-arrow { display: none; }
+
+  @media (max-width: 900px) {
+    .workshops-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .workshops-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============ LABS ============ */
+  .labs-intro {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 4rem;
+    margin-bottom: 3rem;
+    align-items: end;
+  }
+  .labs-intro h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+  .labs-intro h3 em { font-style: italic; color: var(--teal); }
+  .labs-intro p {
+    font-family: 'Geist', sans-serif;
+    font-size: 1.1rem;
+    color: var(--fg);
+    line-height: 1.65;
+    font-weight: 400;
+  }
+
+  .labs-table {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(14, 16, 24, 0.6);
+    backdrop-filter: blur(12px);
+  }
+  .labs-header {
+    display: grid;
+    grid-template-columns: 90px 1fr 140px 140px 70px;
+    gap: 0;
+    padding: 0.9rem 1.5rem;
+    background: rgba(7, 8, 12, 0.6);
+    border-bottom: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .lab-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 140px 140px 70px;
+    gap: 0;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    transition: background 0.2s;
+  }
+  .lab-row:last-child { border-bottom: none; }
+  .lab-row:hover { background: rgba(94, 234, 212, 0.03); }
+  .lab-row .lr-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--teal);
+    font-weight: 600;
+  }
+  .lab-row .lr-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.08rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .lab-row .lr-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .lab-row .lr-status.ready { color: var(--teal); }
+  .lab-row .lr-status.dev { color: var(--amber); }
+  .lab-row .lr-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+  }
+  .lab-row .lr-status.ready::before { animation: pulse-dot 1.6s ease-in-out infinite; }
+  .lab-row .lr-pairs {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--fg);
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+  .lab-row .lr-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--fg-dim);
+    text-align: right;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  @media (max-width: 900px) {
+    .labs-intro { grid-template-columns: 1fr; gap: 2rem; }
+    .labs-header { display: none; }
+    .lab-row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+      padding: 1.25rem 1rem;
+    }
+    .lab-row .lr-id { font-size: 0.7rem; color: var(--teal); letter-spacing: 0.08em; }
+    .lab-row .lr-pairs { padding-top: 0.5rem; border-top: 1px dashed var(--line); }
+  }
+
+  /* ============ TOPICS ============ */
+  .topics-list {
+    border-top: 1px solid var(--line);
+  }
+  .topic-row {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .topic-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0;
+    height: 1px;
+    background: var(--teal);
+    transition: width 0.3s ease;
+  }
+  .topic-row:hover {
+    padding-left: 1.5rem;
+    background: linear-gradient(90deg, rgba(94, 234, 212, 0.04), transparent 60%);
+  }
+  .topic-row:hover::after { width: 1rem; }
+  .topic-row:hover .t-title { color: var(--teal); }
+  .topic-row:hover .t-arrow { color: var(--teal); transform: translateX(4px); }
+  .topic-row .t-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--teal);
+    letter-spacing: 0.08em;
+  }
+  .topic-row .t-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: clamp(1.3rem, 2.4vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    transition: color 0.3s;
+  }
+  .topic-row .t-title em { font-style: italic; color: var(--teal); font-weight: 400; }
+  .topic-row .t-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--fg-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+  }
+  .topic-row .t-arrow {
+    color: var(--fg-mute);
+    transition: all 0.3s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .topic-row.flagship {
+    background: linear-gradient(90deg, rgba(94, 234, 212, 0.04), transparent 70%);
+  }
+  @media (max-width: 720px) {
+    .topic-row { grid-template-columns: auto 1fr; gap: 1rem; padding: 1.5rem 0.5rem; }
+    .topic-row .t-meta { grid-column: 2; padding-top: 0.3rem; }
+    .topic-row .t-arrow { display: none; }
+  }
+
+  /* ============ FORMATS ============ */
+  .formats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .format {
+    background: rgba(7, 8, 12, 0.5);
+    backdrop-filter: blur(6px);
+    padding: 1.75rem 1.5rem;
+    transition: all 0.3s;
+    position: relative;
+    min-height: 200px;
+  }
+  .format:hover {
+    background: rgba(14, 16, 24, 0.7);
+  }
+  .format:hover .f-arrow { color: var(--teal); }
+  .format .f-duration {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .format .f-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.8rem;
+  }
+  .format .f-desc {
+    font-size: 0.9rem;
+    color: var(--fg-dim);
+    line-height: 1.55;
+    font-weight: 400;
+  }
+  .format .f-arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    color: var(--fg-mute);
+    font-family: 'JetBrains Mono', monospace;
+    transition: color 0.2s;
+  }
+  @media (max-width: 900px) {
+    .formats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .formats-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============ BLOG ============ */
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .blog-card {
+    background: rgba(14, 16, 24, 0.5);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2rem 1.75rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    min-height: 320px;
+  }
+  .blog-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--teal), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+  .blog-card:hover {
+    border-color: var(--line-bright);
+    background: rgba(14, 16, 24, 0.8);
+    transform: translateY(-4px);
+  }
+  .blog-card:hover::before { transform: translateX(0); }
+  .blog-card:hover .blog-arrow { color: var(--teal-bright); transform: translate(3px, -3px); }
+  .blog-card:hover .blog-title { color: var(--teal-bright); }
+
+  .blog-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .blog-category {
+    color: var(--teal-bright);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .blog-category::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--teal);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--teal);
+  }
+  .blog-date {
+    color: var(--teal-bright);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .blog-date::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: var(--teal);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--teal);
+    animation: pulse-dot 1.6s ease-in-out infinite;
+  }
+  .blog-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 1.45rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    transition: color 0.3s;
+    color: var(--fg);
+  }
+  .blog-title em { font-style: italic; color: var(--teal); font-weight: 400; }
+  .blog-excerpt {
+    font-family: 'Geist', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--fg-dim);
+    margin-bottom: auto;
+    font-weight: 400;
+  }
+  .blog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--line);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .blog-readtime {
+    color: var(--fg-dim);
+    font-weight: 500;
+  }
+  .blog-arrow {
+    color: var(--fg);
+    font-size: 1.1rem;
+    transition: all 0.3s;
+  }
+
+  .blog-featured {
+    background:
+      linear-gradient(135deg, rgba(94, 234, 212, 0.08), transparent 70%),
+      rgba(14, 16, 24, 0.6);
+  }
+  .blog-featured::after {
+    content: 'FEATURED';
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--bg-deep);
+    background: var(--teal-bright);
+    padding: 0.2rem 0.5rem;
+    letter-spacing: 0.12em;
+    border-radius: 100px;
+    font-weight: 700;
+  }
+
+  .blog-all-link {
+    text-align: center;
+    margin-top: 3rem;
+  }
+  .blog-all-link a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    text-decoration: none;
+    border-bottom: 1px solid var(--teal);
+    padding-bottom: 0.3rem;
+    font-weight: 600;
+    transition: all 0.3s;
+  }
+  .blog-all-link a:hover {
+    color: #ffffff;
+    border-bottom-color: #ffffff;
+  }
+
+  @media (max-width: 900px) {
+    .blog-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .blog-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ============ CONTACT ============ */
+  .contact {
+    padding: 9rem 1.5rem;
+    text-align: center;
+    border-top: 1px solid var(--line);
+    background: rgba(4, 5, 10, 0.6);
+    backdrop-filter: blur(8px);
+    position: relative;
+    z-index: 10;
+  }
+  .contact .glitch-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--teal);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .contact .glitch-id::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--teal);
+    border-radius: 50%;
+    animation: pulse-dot 1.6s ease-in-out infinite;
+    box-shadow: 0 0 6px var(--teal);
+  }
+  .contact h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 2rem;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .contact h2 em { font-style: italic; color: var(--teal); font-weight: 300; }
+  .contact-lede {
+    font-family: 'Fraunces', serif;
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--fg);
+    max-width: 660px;
+    margin: 0 auto 3rem;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .contact-channels {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    max-width: 1100px;
+    margin: 0 auto 2rem;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .contact-channels.secondary-row {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 0;
+    margin-bottom: 3rem;
+  }
+
+  /* Social icon cards */
+  .social-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    max-width: 540px;
+    margin: 0 auto 3rem;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .social-card {
+    background: rgba(7, 8, 12, 0.6);
+    backdrop-filter: blur(6px);
+    padding: 1.75rem 1rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    position: relative;
+  }
+  .social-card:hover {
+    background: rgba(94, 234, 212, 0.06);
+  }
+  .social-card svg {
+    width: 26px;
+    height: 26px;
+    fill: var(--fg);
+    transition: fill 0.3s, transform 0.3s;
+  }
+  .social-card:hover svg {
+    fill: var(--teal-bright);
+    transform: scale(1.12);
+  }
+  .social-card .social-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-dim);
+    font-weight: 600;
+    transition: color 0.3s;
+  }
+  .social-card:hover .social-name {
+    color: var(--teal-bright);
+  }
+  @media (max-width: 480px) {
+    .social-row { max-width: 100%; }
+  }
+  @media (max-width: 900px) {
+    .contact-channels { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .contact-channels { grid-template-columns: 1fr; }
+  }
+  .contact-channel {
+    background: rgba(7, 8, 12, 0.6);
+    backdrop-filter: blur(6px);
+    padding: 1.75rem 1.5rem;
+    text-align: left;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s;
+    display: block;
+  }
+  .contact-channel:hover {
+    background: rgba(14, 16, 24, 0.8);
+  }
+  .contact-channel:hover .cc-value { color: var(--teal); }
+  .contact-channel .cc-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.8rem;
+  }
+  .contact-channel .cc-value {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    letter-spacing: -0.015em;
+    word-break: break-word;
+    color: var(--fg);
+    transition: color 0.3s;
+  }
+  @media (max-width: 720px) {
+    .contact { padding: 5rem 1rem; }
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--line);
+    background: rgba(4, 5, 10, 0.8);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    color: var(--fg-dim);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: relative;
+    z-index: 10;
+    font-weight: 500;
+  }
+  footer a { color: var(--teal-bright); text-decoration: none; font-weight: 600; }
+  footer a:hover { color: #ffffff; }
+
+  /* ============ FADE ANIMATIONS ============ */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @keyframes ensureShow {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: ensureShow 0.01s linear 2.5s forwards; }
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in { opacity: 1; transform: none; animation: none; }
+    #network { display: none; }
+    .clients-track { animation: none; }
+    .brand-mark svg { animation: none; }
+    h1.hero-title .strike::after { transform: scaleX(1); animation: none; }
+  }
+
+  /* ============================================ */
+  /* PHONE BREAKPOINT — comprehensive mobile fixes */
+  /* ============================================ */
+  @media (max-width: 600px) {
+
+    /* Status bar — keep it tight */
+    .status-bar {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.6rem;
+    }
+    .status-left, .status-right { gap: 0.7rem; }
+
+    /* Nav — hide desktop links, keep brand and CTA */
+    nav {
+      top: 28px;
+      padding: 0.6rem 0.8rem;
+    }
+    .brand-text { font-size: 1rem; }
+    .brand-mark { width: 22px; height: 22px; }
+    .nav-cta { font-size: 0.62rem; padding: 0.45rem 0.8rem; }
+
+    main { padding-top: 60px; }
+
+    /* Hero — tighter spacing, smaller type, comfortable touch targets */
+    .hero {
+      padding: 1.5rem 1rem 3rem;
+      min-height: auto;
+    }
+    .hero-tag {
+      font-size: 0.6rem;
+      padding: 0.3rem 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+    h1.hero-title {
+      font-size: clamp(2.1rem, 11vw, 3.2rem);
+      margin-bottom: 1.5rem;
+      line-height: 1;
+    }
+    h1.hero-title .strike::after { height: 3px; top: 55%; }
+    .hero-meta {
+      font-size: 0.72rem;
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+    .hero-meta .roles-line {
+      font-size: 0.72rem;
+    }
+    .hero-meta .sep { margin: 0 0.35rem; }
+    .hero-meta .credentials {
+      font-size: 0.7rem;
+      margin-top: 0.6rem;
+    }
+    .hero-ctas {
+      flex-direction: column;
+      width: 100%;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+    }
+    .hero-ctas .btn {
+      width: 100%;
+      justify-content: center;
+      padding: 1rem 1.2rem;
+      font-size: 0.75rem;
+    }
+
+    /* Section spacing */
+    .module {
+      padding: 3.5rem 1rem;
+    }
+    .module-header {
+      gap: 0.3rem;
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .module-id { font-size: 0.62rem; line-height: 1.5; }
+    .module-meta { font-size: 0.62rem; line-height: 1.5; }
+    .module-title { font-size: 1.8rem; line-height: 1.05; }
+
+    /* Pillars — single column on phones */
+    .pillars-grid { grid-template-columns: 1fr; }
+    .pillar { padding: 1.25rem 1rem; }
+    .pillar .p-num { margin-bottom: 0.8rem; }
+    .pillar .p-title { font-size: 1.1rem; }
+
+    /* About — tighter, smaller pull-quote */
+    .about-grid { gap: 1.75rem; }
+    .about-prose { font-size: 1.05rem; line-height: 1.5; }
+    .about-prose p { margin-bottom: 1rem; }
+    .about-prose .lead {
+      font-size: 1.25rem;
+      padding-left: 1rem;
+      margin: 1.5rem 0;
+      line-height: 1.35;
+    }
+    .about-aside { padding: 1.5rem 1.25rem; }
+    .about-aside .row { gap: 0.5rem; }
+    .about-aside dt { font-size: 0.6rem; }
+    .about-aside dd { font-size: 0.78rem; }
+
+    /* Client marquee — slow it down and shrink the names */
+    .clients-track span { font-size: 1.4rem; }
+    .clients-track { gap: 3rem; padding-left: 3rem; }
+    .clients-marquee { padding: 1.75rem 0; }
+
+    /* Workshops banner */
+    .workshops-banner {
+      padding: 1.75rem 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .workshops-banner::before { font-size: 5.5rem; top: -20px; }
+    .workshops-banner .label { font-size: 0.6rem; margin-bottom: 0.5rem; }
+    .workshops-banner h2 { font-size: 1.4rem; }
+
+    /* Workshops grid — single column */
+    .workshops-grid { grid-template-columns: 1fr; }
+    .workshop {
+      padding: 1.25rem 1rem 1rem;
+      min-height: auto;
+    }
+    .workshop .w-num { margin-bottom: 0.85rem; font-size: 0.62rem; }
+    .workshop .w-title { font-size: 1.15rem; padding-bottom: 0.75rem; }
+    .workshop .w-tag { font-size: 0.6rem; padding-top: 0.5rem; }
+    .workshop.flagship::before { font-size: 0.5rem; padding: 0.15rem 0.4rem; }
+
+    /* Labs intro */
+    .labs-intro {
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .labs-intro h3 { font-size: 1.65rem; }
+    .labs-intro p { font-size: 0.95rem; line-height: 1.55; }
+
+    /* Lab table — already collapses to single column at 900px,
+       just tighten spacing */
+    .lab-row {
+      padding: 1rem 0.85rem;
+    }
+    .lab-row .lr-id { font-size: 0.62rem; }
+    .lab-row .lr-name { font-size: 0.98rem; line-height: 1.25; }
+    .lab-row .lr-status { font-size: 0.62rem; }
+    .lab-row .lr-pairs { font-size: 0.62rem; padding-top: 0.4rem; }
+    .lab-row .lr-meta { font-size: 0.6rem; }
+
+    /* Topics / Speaking */
+    .topic-row {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+      padding: 1.25rem 0.25rem;
+    }
+    .topic-row .t-num { font-size: 0.66rem; }
+    .topic-row .t-title { font-size: 1.15rem; line-height: 1.25; }
+    .topic-row .t-meta {
+      grid-column: 1;
+      padding-top: 0.3rem;
+      font-size: 0.6rem;
+    }
+    .topic-row .t-arrow { display: none; }
+    .topic-row:hover { padding-left: 0.6rem; }
+
+    /* Formats — single column */
+    .formats-grid { grid-template-columns: 1fr; }
+    .format {
+      padding: 1.25rem 1rem;
+      min-height: auto;
+    }
+    .format .f-duration { font-size: 0.62rem; margin-bottom: 0.6rem; }
+    .format .f-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .format .f-desc { font-size: 0.82rem; }
+    .format .f-arrow { top: 1rem; right: 1rem; font-size: 0.85rem; }
+
+    /* Blog — single column on phones, tighter cards */
+    .blog-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .blog-card {
+      padding: 1.5rem 1.25rem;
+      min-height: auto;
+    }
+    .blog-meta { margin-bottom: 1rem; font-size: 0.6rem; }
+    .blog-title { font-size: 1.2rem; }
+    .blog-excerpt { font-size: 0.85rem; }
+    .blog-footer {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      font-size: 0.62rem;
+    }
+    .blog-featured::after { font-size: 0.5rem; padding: 0.18rem 0.45rem; top: 1.25rem; right: 1.25rem; }
+    .blog-all-link a { font-size: 0.72rem; }
+
+    /* Contact */
+    .contact { padding: 4rem 1rem; }
+    .contact h2 { font-size: 2rem; line-height: 1.05; }
+    .contact-lede { font-size: 1.05rem; line-height: 1.45; margin-bottom: 2rem; }
+    .glitch-id { font-size: 0.62rem; margin-bottom: 1.25rem; }
+
+    /* Social icon row — keep them as a tight 4-up on phones */
+    .social-row { grid-template-columns: repeat(4, 1fr); margin-bottom: 2rem; }
+    .social-card { padding: 1rem 0.4rem; gap: 0.4rem; }
+    .social-card svg { width: 22px; height: 22px; }
+    .social-card .social-name { font-size: 0.58rem; }
+
+    /* Primary CTA */
+    .contact .btn-primary {
+      width: 100%;
+      justify-content: center;
+      padding: 1rem 1.2rem;
+      font-size: 0.75rem;
+    }
+
+    /* Footer */
+    footer {
+      padding: 1.5rem 1rem;
+      font-size: 0.62rem;
+      text-align: center;
+    }
+  }
+
+  /* Extra small phones (iPhone SE etc) */
+  @media (max-width: 380px) {
+    h1.hero-title { font-size: 1.9rem; }
+    .module-title { font-size: 1.5rem; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .nav-cta { display: none; }
+    nav { justify-content: flex-start; }
+    .brand { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- THE NETWORK -->
+<canvas id="network"></canvas>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-left">
+    <span class="status-os">Network Online</span>
+  </div>
+  <div class="status-right">
+    <span>UTC<span class="status-time" id="time">—</span></span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13" stroke="#5eead4" stroke-width="1.2"/>
+        <circle cx="16" cy="16" r="2.2" fill="#5eead4"/>
+        <circle cx="16" cy="3" r="1.6" fill="#5eead4"/>
+        <circle cx="29" cy="16" r="1.6" fill="#5eead4"/>
+        <circle cx="16" cy="29" r="1.6" fill="#5eead4"/>
+        <circle cx="3" cy="16" r="1.6" fill="#5eead4"/>
+        <line x1="16" y1="3" x2="16" y2="29" stroke="#5eead4" stroke-width="0.4" opacity="0.4"/>
+        <line x1="3" y1="16" x2="29" y2="16" stroke="#5eead4" stroke-width="0.4" opacity="0.4"/>
+      </svg>
+    </div>
+    <span class="brand-text">Drew <em>Kunle</em></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#workshops">Workshops</a></li>
+    <li><a href="#labs">Labs</a></li>
+    <li><a href="#topics">Speaking</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book Drew →</a>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section class="hero" data-section="hero">
+  <div class="hero-tag">Booking 2027 · Network Online</div>
+
+  <h1 class="hero-title">
+    <span class="line">The future of AI</span>
+    <span class="line">isn't <span class="strike">bigger</span> <em>more trusted.</em></span>
+  </h1>
+
+  <div class="hero-meta">
+    <span class="roles-line">
+      <span class="role">Drew Kunle</span><span class="sep">/</span><span class="role">Speaker</span><span class="sep">·</span><span class="role">Workshop Leader</span><span class="sep">·</span><span class="role">Enterprise Innovation Consultant</span>
+    </span>
+    <span class="credentials">Twenty years of integration · Fifteen productized workshops · Fifteen interactive labs</span>
+  </div>
+
+  <div class="hero-ctas">
+    <a href="#contact" class="btn btn-primary">Book a Keynote <span class="arrow">→</span></a>
+    <a href="#workshops" class="btn btn-ghost">See the Series <span class="arrow">→</span></a>
+  </div>
+
+  <div class="scroll-hint">Scroll · Watch the Network</div>
+</section>
+
+<!-- PILLARS -->
+<section class="module fade-in" data-section="pillars">
+  <div class="module-header">
+    <div class="module-id"><span class="num">01</span> · SIGNATURE FRAMEWORK</div>
+    <h2 class="module-title">Six pillars. <em>One conviction.</em></h2>
+    <div class="module-meta"><span class="ok">●</span> ALL OPERATIONAL</div>
+  </div>
+
+  <div class="pillars-grid">
+    <div class="pillar"><div class="p-num">01</div><div class="p-title">Decentralized AI</div><div class="p-tag">Flagship</div></div>
+    <div class="pillar"><div class="p-num">02</div><div class="p-title">Blockchain for Enterprise</div><div class="p-tag">Web3</div></div>
+    <div class="pillar"><div class="p-num">03</div><div class="p-title">AI Governance &amp; Ethics</div><div class="p-tag">Boards · Risk</div></div>
+    <div class="pillar"><div class="p-num">04</div><div class="p-title">Supply Chain Traceability</div><div class="p-tag">Provenance</div></div>
+    <div class="pillar"><div class="p-num">05</div><div class="p-title">Digital Identity &amp; Ownership</div><div class="p-tag">Verifiable · Self-Sovereign</div></div>
+    <div class="pillar"><div class="p-num">06</div><div class="p-title">Enterprise Integration</div><div class="p-tag">Connecting Systems</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="module fade-in" id="about" data-section="about">
+  <div class="module-header">
+    <div class="module-id"><span class="num">02</span> · OPERATOR</div>
+    <h2 class="module-title">Who's <em>at the keyboard.</em></h2>
+    <div class="module-meta">PROFILE / DREW.K</div>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-prose">
+      <p>Drew Kunle is one of the most distinctive voices on decentralized AI, digital trust, and enterprise transformation working today. An enterprise integration architect, founder of Echolink Solutions, and international speaker on the future of trusted intelligence, he is the go-to expert for organizations that need to do more than talk about AI and blockchain. They need to ship it. His career spans twenty years and three continents, with engagements at JB Hunt, BioWorld Merchandising, Google, Delta Airlines, and Arrowhead Engineering. He consistently earns standing ovations and repeat bookings from conferences, universities, and corporate stages across North America, Europe, Asia, South America, and Africa.</p>
+
+      <p>His pioneering work on Decentralized AI, the trust infrastructure layer beneath the next generation of intelligent systems, and his fifteen interactive sandbox labs paired one-to-one with his workshop series, have established him as the leading authority on how AI, blockchain, and digital identity will actually operate inside the enterprise. <strong>He teaches it while you experience it in a working lab.</strong> Most speakers hand audiences a slide deck and a takeaway sheet. Drew hands them an environment they can log into the moment they leave the room.</p>
+
+      <p class="lead">"The next decade isn't about bigger models. It's about who owns them, who can audit them, and whether the data feeding them can be trusted."</p>
+
+      <p>He does not offer slideware. He gives leaders a working framework, and the hands-on environments to prove it, for building AI systems their boards can audit, their regulators can accept, and their customers can trust.</p>
+
+      <p>Leaders who have sat in his audience describe the experience as a turning point. Audiences leave his sessions with a new lens on what AI actually is, who controls it, and what their organization needs to do next. That clarity lasts. Drew Kunle does not just deliver a keynote. He hands operators the operating system for the next decade of enterprise technology. That is the standard he has set, and it is the standard he delivers every time.</p>
+    </div>
+
+    <aside class="about-aside">
+      <h4>System Profile</h4>
+      <dl>
+        <div class="row"><dt>Category</dt><dd>Decentralized AI</dd></div>
+        <div class="row"><dt>Tenure</dt><dd>20<span class="acc">+</span> years</dd></div>
+        <div class="row"><dt>Workshops</dt><dd>15 productized</dd></div>
+        <div class="row"><dt>Labs</dt><dd>15 (all live)</dd></div>
+        <div class="row"><dt>Ventures</dt><dd>3 (CEO)</dd></div>
+        <div class="row"><dt>Base</dt><dd>Anderson, SC</dd></div>
+        <div class="row"><dt>Reach</dt><dd>US · EU · Asia · LATAM · Africa <span class="acc">●</span></dd></div>
+        <div class="row"><dt>Availability</dt><dd><span class="acc">● booking 2027</span></dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<!-- CLIENT MARQUEE -->
+<div class="clients-marquee">
+  <div class="clients-track">
+    <span>JB Hunt</span><span class="div">·</span>
+    <span>BioWorld Merchandising</span><span class="div">·</span>
+    <span>Google</span><span class="div">·</span>
+    <span>Delta Airlines</span><span class="div">·</span>
+    <span>Arrowhead Engineering</span><span class="div">·</span>
+    <span>Echolink Solutions</span><span class="div">·</span>
+    <span>Tripvay</span><span class="div">·</span>
+    <span>JB Hunt</span><span class="div">·</span>
+    <span>BioWorld Merchandising</span><span class="div">·</span>
+    <span>Google</span><span class="div">·</span>
+    <span>Delta Airlines</span><span class="div">·</span>
+    <span>Arrowhead Engineering</span><span class="div">·</span>
+    <span>Echolink Solutions</span><span class="div">·</span>
+    <span>Tripvay</span><span class="div">·</span>
+  </div>
+</div>
+
+<!-- WORKSHOPS -->
+<section class="module fade-in" id="workshops" data-section="workshops">
+  <div class="module-header">
+    <div class="module-id"><span class="num">03</span> · WORKSHOP SERIES</div>
+    <h2 class="module-title">Fifteen programs. <em>Real labs.</em></h2>
+    <div class="module-meta">15 MODULES · STACKABLE</div>
+  </div>
+
+  <div class="workshops-banner">
+    <div class="label">Drew Kunle · Workshop Series</div>
+    <h2>The Future of <em>Decentralized AI</em> &amp; Digital Trust</h2>
+  </div>
+
+  <div class="workshops-grid">
+    <div class="workshop flagship"><div class="w-num">Workshop 01</div><div class="w-title"><em>Decentralized</em> AI</div><div class="w-tag">Hands-on · Flagship</div></div>
+    <div class="workshop"><div class="w-num">Workshop 02</div><div class="w-title">Blockchain Innovation</div><div class="w-tag">Web3 · Enterprise</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 03</div><div class="w-title">Supply Chain <em>Traceability</em></div><div class="w-tag">Provenance · Trust</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 04</div><div class="w-title">AI Governance &amp; <em>Ethics</em></div><div class="w-tag">Compliance · Audit</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 05</div><div class="w-title">Enterprise AI &amp; Automation</div><div class="w-tag">Ops · ROI</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 06</div><div class="w-title">APIs &amp; <em>Digital Infrastructure</em></div><div class="w-tag">Connecting Business Systems</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 07</div><div class="w-title">Building <em>AI Agents</em></div><div class="w-tag">Agents · Workflows</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 08</div><div class="w-title">AI + Blockchain for <em>Entrepreneurs</em></div><div class="w-tag">Founders · Strategy</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 09</div><div class="w-title">Blockchain AI <em>Governance &amp; Ethics</em></div><div class="w-tag">Compliance · On-Chain</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 10</div><div class="w-title">Blockchain <em>Enterprise AI &amp; Automation</em></div><div class="w-tag">Ops · Scale</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 11</div><div class="w-title">Smart Contract <em>Auditing</em> with AI Agents</div><div class="w-tag">Security · Monitoring</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 12</div><div class="w-title">Identity &amp; <em>Credential Verification</em></div><div class="w-tag">Verifiable · Self-Sovereign · Trust</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 13</div><div class="w-title"><em>Cross-Chain</em> Orchestration</div><div class="w-tag">Multi-chain · Bridges</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 14</div><div class="w-title">Blockchain <em>Security</em></div><div class="w-tag">Threats · Defense</div><div class="w-arrow">↗</div></div>
+    <div class="workshop"><div class="w-num">Workshop 15</div><div class="w-title"><em>Introduction</em> to Blockchain</div><div class="w-tag">Foundations · Beginners</div><div class="w-arrow">↗</div></div>
+  </div>
+</section>
+
+<!-- LABS -->
+<section class="module fade-in" id="labs" data-section="labs">
+  <div class="module-header">
+    <div class="module-id"><span class="num">04</span> · ECHOLINK INTERACTIVE LABS</div>
+    <h2 class="module-title">The <em>moat.</em></h2>
+    <div class="module-meta">15 LIVE · 1:1 WORKSHOP PAIRING</div>
+  </div>
+
+  <div class="labs-intro">
+    <h3>Where the <em>code actually runs.</em></h3>
+    <p>Fifteen sandbox environments, one for every workshop in the series. Each lab pairs 1:1 with its workshop so the moment Drew finishes teaching, attendees walk into a working environment to apply what they just learned. Anyone can write a keynote. Very few can hand attendees a working sandbox at the end. The labs are why this program gets booked twice.</p>
+  </div>
+
+  <div class="labs-table">
+    <div class="labs-header"><div>ID</div><div>LAB</div><div>STATUS</div><div>PAIRS WITH</div><div>SIZE</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 01</div><div class="lr-name">Decentralized AI Agents</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 01</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 02</div><div class="lr-name">Blockchain Innovation</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 02</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 03</div><div class="lr-name">Supply Chain Traceability</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 03</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 04</div><div class="lr-name">AI Governance &amp; Ethics</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 04</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 05</div><div class="lr-name">Enterprise AI &amp; Automation</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 05</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 06</div><div class="lr-name">APIs &amp; Digital Infrastructure</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 06</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 07</div><div class="lr-name">Building AI Agents</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 07</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 08</div><div class="lr-name">AI + Blockchain for Entrepreneurs</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 08</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 09</div><div class="lr-name">Blockchain AI Governance &amp; Ethics</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 09</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 10</div><div class="lr-name">Blockchain Enterprise AI &amp; Automation</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 10</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 11</div><div class="lr-name">Smart Contract Auditing with AI Agents</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 11</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 12</div><div class="lr-name">Identity &amp; Credential Verification</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 12</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 13</div><div class="lr-name">Cross-Chain Orchestration</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 13</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 14</div><div class="lr-name">Blockchain Security</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 14</div><div class="lr-meta">10–25</div></div>
+    <div class="lab-row"><div class="lr-id">Lab 15</div><div class="lr-name">Introduction to Blockchain</div><div class="lr-status ready">Live</div><div class="lr-pairs">Workshop 15</div><div class="lr-meta">10–25</div></div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section class="module fade-in" id="topics" data-section="topics">
+  <div class="module-header">
+    <div class="module-id"><span class="num">05</span> · SPEAKING</div>
+    <h2 class="module-title">Talks built for <em>operators.</em></h2>
+    <div class="module-meta">10 SIGNATURE · FLEXIBLE FORMATS</div>
+  </div>
+
+  <div class="topics-list">
+    <div class="topic-row flagship"><div class="t-num">Talk 01</div><div class="t-title">Decentralized AI: <em>Who owns intelligence in the future?</em></div><div class="t-meta">Flagship · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 02</div><div class="t-title">AI + Blockchain for <em>Supply Chain Traceability</em></div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 03</div><div class="t-title">AI Governance &amp; <em>Trust</em></div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 04</div><div class="t-title">Digital <em>Identity &amp; Ownership</em> in the AI Era</div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 05</div><div class="t-title">Enterprise AI + <em>Blockchain Integration</em></div><div class="t-meta">Workshop · 60–180 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 06</div><div class="t-title">Blockchain <em>Security</em> in the Age of AI</div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 07</div><div class="t-title"><em>Decentralized Artificial Intelligence:</em> the infrastructure layer</div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 08</div><div class="t-title"><em>Digital Identity</em> for a Verifiable World</div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 09</div><div class="t-title"><em>Tokenization:</em> what gets traded next</div><div class="t-meta">Keynote · 45 min <span class="t-arrow">→</span></div></div>
+    <div class="topic-row"><div class="t-num">Talk 10</div><div class="t-title">Web3 for <em>Entrepreneurs</em></div><div class="t-meta">Workshop · 60–120 min <span class="t-arrow">→</span></div></div>
+  </div>
+</section>
+
+<!-- FORMATS -->
+<section class="module fade-in" id="formats" data-section="formats">
+  <div class="module-header">
+    <div class="module-id"><span class="num">06</span> · FORMATS</div>
+    <h2 class="module-title">Eight ways <em>to engage.</em></h2>
+    <div class="module-meta">FLEXIBLE · STACKABLE</div>
+  </div>
+
+  <div class="formats-grid">
+    <div class="format"><div class="f-duration">45–60 min</div><div class="f-title">Keynote</div><div class="f-desc">Single-topic main-stage talk for conferences, summits, and corporate events.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">3–4 hours</div><div class="f-title">Half-Day Workshop</div><div class="f-desc">Deep dive with live examples and small-group exercises. Best for tracks and breakouts.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">6–8 hours</div><div class="f-title">Full-Day Hands-On</div><div class="f-desc">Build something real. Sandbox labs, working code, and take-home artifacts.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">Private</div><div class="f-title">Executive Leadership</div><div class="f-desc">Boardroom-grade session for C-suites and senior teams. Strategy, not slideware.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">1–2 days</div><div class="f-title">Innovation Lab / Hackathon</div><div class="f-desc">Teams ship working prototypes against a real problem. Drew co-leads and judges.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">Multi-session</div><div class="f-title">University Bootcamp</div><div class="f-desc">Multi-session program for university cohorts. Capstone projects on AI + Web3.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">Pre-conference</div><div class="f-title">Conference Masterclass</div><div class="f-desc">Premium pre-conference or breakout session for attendees who want depth.</div><div class="f-arrow">↗</div></div>
+    <div class="format"><div class="f-duration">60 min</div><div class="f-title">Panel &amp; Fireside</div><div class="f-desc">Moderated discussion or panel anchor on decentralized AI, governance, and trust.</div><div class="f-arrow">↗</div></div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section class="module fade-in" id="blog" data-section="blog">
+  <div class="module-header">
+    <div class="module-id"><span class="num">07</span> · NOTES &amp; ESSAYS</div>
+    <h2 class="module-title">Field notes from <em>the work.</em></h2>
+    <div class="module-meta">UPDATED REGULARLY</div>
+  </div>
+
+  <div class="blog-grid">
+
+    <a href="#" class="blog-card blog-featured">
+      <div class="blog-meta">
+        <span class="blog-category">Decentralized AI</span>
+        <span class="blog-date">Live</span>
+      </div>
+      <h3 class="blog-title">Who owns the <em>intelligence?</em></h3>
+      <p class="blog-excerpt">The defining question of the next decade isn't how powerful AI gets. It's who controls it, who audits it, and whether the data feeding it can be trusted.</p>
+      <div class="blog-footer">
+        <span class="blog-readtime">8 min read</span>
+        <span class="blog-arrow">↗</span>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-meta">
+        <span class="blog-category">Blockchain</span>
+        <span class="blog-date">Live</span>
+      </div>
+      <h3 class="blog-title">The right <em>division of labor</em> between agents and chains</h3>
+      <p class="blog-excerpt">Chains are good at deterministic state. Agents are good at fuzzy judgment. The valuable systems pair them so the chain handles what must be verified, and the agent handles what can be interpreted.</p>
+      <div class="blog-footer">
+        <span class="blog-readtime">6 min read</span>
+        <span class="blog-arrow">↗</span>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-meta">
+        <span class="blog-category">Governance</span>
+        <span class="blog-date">Live</span>
+      </div>
+      <h3 class="blog-title">Trust is not <em>declared.</em> It's verified.</h3>
+      <p class="blog-excerpt">Why AI governance frameworks are catching up faster than enterprises expect, and what boards need to ask before signing off on any AI deployment.</p>
+      <div class="blog-footer">
+        <span class="blog-readtime">5 min read</span>
+        <span class="blog-arrow">↗</span>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-meta">
+        <span class="blog-category">Supply Chain</span>
+        <span class="blog-date">Live</span>
+      </div>
+      <h3 class="blog-title">Provenance <em>at the speed</em> of global trade</h3>
+      <p class="blog-excerpt">What on-chain traceability actually looks like for agriculture, pharma, and export corridors, and why the regulators are coming to ask about it before the buyers do.</p>
+      <div class="blog-footer">
+        <span class="blog-readtime">7 min read</span>
+        <span class="blog-arrow">↗</span>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-meta">
+        <span class="blog-category">Identity</span>
+        <span class="blog-date">Live</span>
+      </div>
+      <h3 class="blog-title">Self-sovereign isn't a feature. It's a <em>posture.</em></h3>
+      <p class="blog-excerpt">When AI can generate identity at scale, ownership of personal data becomes urgent. What digital passport pilots are getting right, and what they're missing.</p>
+      <div class="blog-footer">
+        <span class="blog-readtime">9 min read</span>
+        <span class="blog-arrow">↗</span>
+      </div>
+    </a>
+
+    <a href="#" class="blog-card">
+      <div class="blog-meta">
+        <span class="blog-category">Foundations</span>
+        <span class="blog-date">Live</span>
+      </div>
+      <h3 class="blog-title">Blockchain has a <em>language problem</em></h3>
+      <p class="blog-excerpt">Why the technology that's supposed to give people more control over their digital lives speaks in a language designed to keep them out, and how to fix it.</p>
+      <div class="blog-footer">
+        <span class="blog-readtime">6 min read</span>
+        <span class="blog-arrow">↗</span>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="blog-all-link">
+    <a href="#">View All Posts →</a>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact" data-section="contact">
+  <div class="glitch-id">SECURE CHANNEL OPEN</div>
+  <h2>Let's build something <em>that ships.</em></h2>
+  <p class="contact-lede">Speaking inquiries, workshop bookings, lab partnerships, or a conversation about where decentralized AI is heading. Drew reads everything.</p>
+
+  <div class="social-row">
+    <a href="#" target="_blank" rel="noopener" class="social-card" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.261c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+      </svg>
+      <span class="social-name">Facebook</span>
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-card" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+      </svg>
+      <span class="social-name">Instagram</span>
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-card" aria-label="TikTok">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.74a8.16 8.16 0 0 0 4.77 1.52V6.81a4.85 4.85 0 0 1-1.84-.12z"/>
+      </svg>
+      <span class="social-name">TikTok</span>
+    </a>
+    <a href="#" target="_blank" rel="noopener" class="social-card" aria-label="Twitter / X">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      <span class="social-name">Twitter</span>
+    </a>
+  </div>
+
+  <a href="mailto:hello@echolinksolutions.com?subject=Speaking%20Inquiry%20-%20Decentralized%20AI" class="btn btn-primary">
+    Send Speaking Inquiry <span class="arrow">→</span>
+  </a>
+</section>
+
+</main>
+
+<footer>
+  <div>© 2026 Drew Kunle · Decentralized AI &amp; Digital Trust</div>
+</footer>
+
+<script>
+// ============================================================
+// THE LIVING DECENTRALIZED NETWORK — THE HERO MOMENT
+// Responds to scroll. Each section triggers a different state.
+// ============================================================
+
+const canvas = document.getElementById('network');
+const ctx = canvas.getContext('2d');
+
+let W = 0, H = 0;
+let dpr = window.devicePixelRatio || 1;
+let nodes = [];
+let pulses = [];
+let scrollY = 0;
+let targetScrollY = 0;
+let mouseX = -1000, mouseY = -1000;
+
+// Six states, one per section. Each section "pulls" the nodes into a different formation.
+const STATES = {
+  hero:      { name: 'CONVERGED',  layout: 'mesh',        nodeCount: 28, label: 'mesh' },
+  pillars:   { name: 'STRUCTURED', layout: 'hexagons',    nodeCount: 36, label: 'hex' },
+  about:     { name: 'CENTRALIZED', layout: 'spiral',     nodeCount: 30, label: 'spiral' },
+  workshops: { name: 'CLUSTERED',  layout: 'clusters',    nodeCount: 40, label: 'clusters' },
+  labs:      { name: 'FEDERATED',  layout: 'constellations', nodeCount: 30, label: 'constellation' },
+  topics:    { name: 'BROADCAST',  layout: 'radial',      nodeCount: 25, label: 'radial' },
+  formats:   { name: 'GRID',       layout: 'grid',        nodeCount: 36, label: 'grid' },
+  contact:   { name: 'OPEN',       layout: 'orbit',       nodeCount: 24, label: 'orbit' }
+};
+
+let currentState = 'hero';
+let stateProgress = 0; // 0..1 transition between states
+let prevTargets = []; // previous target positions for smooth blending
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize();
+
+// Initialize 40 nodes (max we'll ever use). We hide/show via opacity per state.
+function initNodes() {
+  nodes = [];
+  for (let i = 0; i < 40; i++) {
+    nodes.push({
+      x: W / 2 + (Math.random() - 0.5) * W * 0.6,
+      y: H / 2 + (Math.random() - 0.5) * H * 0.6,
+      tx: 0, ty: 0,
+      vx: 0, vy: 0,
+      r: 1.6 + Math.random() * 2.2,
+      phase: Math.random() * Math.PI * 2,
+      active: true,
+      kind: Math.random() > 0.7 ? 'accent' : 'core',
+      id: i
+    });
+  }
+  computeTargets(currentState);
+}
+
+// ============ TARGET LAYOUTS ============
+// Each layout assigns a target (tx, ty) per node + which nodes are "active"
+function computeTargets(stateKey) {
+  const s = STATES[stateKey];
+  if (!s) return;
+  const count = Math.min(s.nodeCount, nodes.length);
+
+  // Mark inactive nodes
+  nodes.forEach((n, i) => { n.active = i < count; });
+
+  const layout = s.layout;
+  const cx = W / 2;
+  const cy = H / 2;
+  const scale = Math.min(W, H);
+
+  if (layout === 'mesh') {
+    // Loose decentralized mesh — nodes spread organically across the screen
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + Math.sin(i * 1.7) * 0.5;
+      const r = scale * (0.18 + Math.cos(i * 2.3) * 0.15 + Math.random() * 0.1);
+      nodes[i].tx = cx + Math.cos(a) * r;
+      nodes[i].ty = cy + Math.sin(a) * r * 0.9;
+    }
+  }
+  else if (layout === 'hexagons') {
+    // Honeycomb hex pattern — structured framework
+    const cols = 6;
+    const rows = Math.ceil(count / cols);
+    const gap = scale * 0.09;
+    const startX = cx - (cols - 1) * gap / 2;
+    const startY = cy - (rows - 1) * gap * 0.866 / 2;
+    for (let i = 0; i < count; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const offset = (r % 2) * gap / 2;
+      nodes[i].tx = startX + c * gap + offset;
+      nodes[i].ty = startY + r * gap * 0.866;
+    }
+  }
+  else if (layout === 'spiral') {
+    // Spiral inward — the journey of the operator
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const a = t * Math.PI * 5;
+      const r = scale * 0.35 * (1 - t * 0.85);
+      nodes[i].tx = cx + Math.cos(a) * r;
+      nodes[i].ty = cy + Math.sin(a) * r * 0.85;
+    }
+  }
+  else if (layout === 'clusters') {
+    // 8 clusters — one per workshop
+    const clusters = 8;
+    for (let i = 0; i < count; i++) {
+      const c = i % clusters;
+      const ang = (c / clusters) * Math.PI * 2 - Math.PI / 2;
+      const radius = scale * 0.32;
+      const ccx = cx + Math.cos(ang) * radius;
+      const ccy = cy + Math.sin(ang) * radius * 0.78;
+      // jitter inside cluster
+      const localA = Math.random() * Math.PI * 2;
+      const localR = Math.random() * scale * 0.04;
+      nodes[i].tx = ccx + Math.cos(localA) * localR;
+      nodes[i].ty = ccy + Math.sin(localA) * localR;
+    }
+  }
+  else if (layout === 'constellations') {
+    // 3 constellations (live labs) + scattered (in-build)
+    for (let i = 0; i < count; i++) {
+      if (i < 18) {
+        const cIdx = Math.floor(i / 6);
+        const ang = (cIdx / 3) * Math.PI * 2 - Math.PI / 2;
+        const radius = scale * 0.28;
+        const ccx = cx + Math.cos(ang) * radius;
+        const ccy = cy + Math.sin(ang) * radius * 0.75;
+        const localA = ((i % 6) / 6) * Math.PI * 2;
+        const localR = scale * 0.07;
+        nodes[i].tx = ccx + Math.cos(localA) * localR;
+        nodes[i].ty = ccy + Math.sin(localA) * localR;
+      } else {
+        // scattered outliers
+        const ang = Math.random() * Math.PI * 2;
+        const r = scale * (0.42 + Math.random() * 0.08);
+        nodes[i].tx = cx + Math.cos(ang) * r;
+        nodes[i].ty = cy + Math.sin(ang) * r * 0.85;
+      }
+    }
+  }
+  else if (layout === 'radial') {
+    // Radial broadcast — one center, rays outward
+    nodes[0].tx = cx;
+    nodes[0].ty = cy;
+    for (let i = 1; i < count; i++) {
+      const a = ((i - 1) / (count - 1)) * Math.PI * 2;
+      const r = scale * (0.18 + ((i % 3) * 0.08));
+      nodes[i].tx = cx + Math.cos(a) * r;
+      nodes[i].ty = cy + Math.sin(a) * r * 0.85;
+    }
+  }
+  else if (layout === 'grid') {
+    // Regular grid — format options
+    const cols = 6;
+    const rows = Math.ceil(count / cols);
+    const gap = scale * 0.08;
+    const startX = cx - (cols - 1) * gap / 2;
+    const startY = cy - (rows - 1) * gap / 2;
+    for (let i = 0; i < count; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      nodes[i].tx = startX + c * gap;
+      nodes[i].ty = startY + r * gap;
+    }
+  }
+  else if (layout === 'orbit') {
+    // Orbital rings — open / inviting
+    for (let i = 0; i < count; i++) {
+      const ring = Math.floor(i / 8);
+      const idx = i % 8;
+      const a = (idx / 8) * Math.PI * 2 + ring * 0.5;
+      const r = scale * (0.12 + ring * 0.08);
+      nodes[i].tx = cx + Math.cos(a) * r;
+      nodes[i].ty = cy + Math.sin(a) * r * 0.85;
+    }
+  }
+}
+
+// ============ DRAW LOOP ============
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Smooth scroll easing
+  scrollY += (targetScrollY - scrollY) * 0.08;
+
+  // Update node positions toward targets
+  nodes.forEach(n => {
+    if (!n.active) {
+      n.r = Math.max(0, n.r - 0.05);
+      return;
+    } else if (n.r < 2.5) {
+      n.r = Math.min(n.r + 0.05, 1.6 + (n.kind === 'accent' ? 1.4 : 0.8));
+    }
+
+    const dx = n.tx - n.x;
+    const dy = n.ty - n.y;
+    n.vx += dx * 0.0025;
+    n.vy += dy * 0.0025;
+    n.vx *= 0.92;
+    n.vy *= 0.92;
+
+    // Mouse repulsion
+    if (mouseX > 0) {
+      const mdx = n.x - mouseX;
+      const mdy = n.y - mouseY;
+      const md = Math.hypot(mdx, mdy);
+      if (md < 140 && md > 0.1) {
+        const force = (1 - md / 140) * 0.6;
+        n.vx += (mdx / md) * force;
+        n.vy += (mdy / md) * force;
+      }
+    }
+
+    n.x += n.vx;
+    n.y += n.vy;
+    n.phase += 0.012;
+  });
+
+  // Compute connections (each node to 2 nearest active nodes)
+  const conns = [];
+  const activeNodes = nodes.filter(n => n.active);
+  for (let i = 0; i < activeNodes.length; i++) {
+    const n = activeNodes[i];
+    let candidates = [];
+    for (let j = 0; j < activeNodes.length; j++) {
+      if (i === j) continue;
+      const o = activeNodes[j];
+      const d = Math.hypot(n.x - o.x, n.y - o.y);
+      candidates.push({ o, d });
+    }
+    candidates.sort((a, b) => a.d - b.d);
+    const maxConn = currentState === 'hero' ? 3 : (currentState === 'grid' || currentState === 'hexagons' ? 4 : 2);
+    for (let k = 0; k < Math.min(maxConn, candidates.length); k++) {
+      if (candidates[k].d < Math.min(W, H) * 0.18) {
+        conns.push({ a: n, b: candidates[k].o, d: candidates[k].d });
+      }
+    }
+  }
+
+  // Draw connections
+  ctx.lineWidth = 0.6;
+  conns.forEach(c => {
+    const opacity = Math.max(0, 0.22 - c.d / 1400);
+    ctx.strokeStyle = `rgba(94, 234, 212, ${opacity})`;
+    ctx.beginPath();
+    ctx.moveTo(c.a.x, c.a.y);
+    ctx.lineTo(c.b.x, c.b.y);
+    ctx.stroke();
+  });
+
+  // Spawn pulses occasionally
+  if (Math.random() < 0.18 && conns.length > 0) {
+    const c = conns[Math.floor(Math.random() * conns.length)];
+    pulses.push({ a: c.a, b: c.b, t: 0, speed: 0.012 + Math.random() * 0.012 });
+  }
+
+  // Draw pulses
+  pulses = pulses.filter(p => {
+    p.t += p.speed;
+    if (p.t > 1) return false;
+    const x = p.a.x + (p.b.x - p.a.x) * p.t;
+    const y = p.a.y + (p.b.y - p.a.y) * p.t;
+    const alpha = Math.sin(p.t * Math.PI);
+    // outer glow
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, 8);
+    grad.addColorStop(0, `rgba(153, 246, 228, ${alpha * 0.5})`);
+    grad.addColorStop(1, `rgba(153, 246, 228, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    // core
+    ctx.fillStyle = `rgba(153, 246, 228, ${alpha * 0.95})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+    return true;
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    if (!n.active && n.r < 0.1) return;
+    const pulse = 0.55 + Math.sin(n.phase) * 0.3;
+    const isAccent = n.kind === 'accent';
+    const baseColor = isAccent ? 'rgba(251, 191, 36' : 'rgba(94, 234, 212';
+
+    // glow halo
+    const haloR = n.r * 5;
+    const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, haloR);
+    grad.addColorStop(0, `${baseColor}, ${pulse * 0.22})`);
+    grad.addColorStop(1, `${baseColor}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // core dot
+    ctx.fillStyle = `${baseColor}, ${pulse * (isAccent ? 0.95 : 0.75)})`;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  requestAnimationFrame(draw);
+}
+
+// ============ SCROLL OBSERVER — TRIGGER STATE CHANGES ============
+const sections = document.querySelectorAll('[data-section]');
+const sectionMap = {};
+sections.forEach(s => {
+  const key = s.getAttribute('data-section');
+  sectionMap[key] = s;
+});
+
+let lastState = 'hero';
+function checkSection() {
+  const viewportCenter = window.innerHeight * 0.5;
+  let bestKey = 'hero';
+  let bestDist = Infinity;
+  Object.entries(sectionMap).forEach(([key, el]) => {
+    const rect = el.getBoundingClientRect();
+    const center = rect.top + rect.height / 2;
+    const dist = Math.abs(center - viewportCenter);
+    if (rect.top < window.innerHeight && rect.bottom > 0 && dist < bestDist) {
+      bestDist = dist;
+      bestKey = key;
+    }
+  });
+  if (bestKey !== lastState) {
+    lastState = bestKey;
+    currentState = bestKey;
+    computeTargets(bestKey);
+  }
+}
+
+// ============ INPUT HANDLERS ============
+window.addEventListener('resize', () => {
+  resize();
+  computeTargets(currentState);
+});
+
+window.addEventListener('scroll', () => {
+  targetScrollY = window.scrollY;
+  checkSection();
+}, { passive: true });
+
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+window.addEventListener('mouseleave', () => { mouseX = -1000; mouseY = -1000; });
+window.addEventListener('touchmove', (e) => {
+  if (e.touches[0]) {
+    mouseX = e.touches[0].clientX;
+    mouseY = e.touches[0].clientY;
+  }
+}, { passive: true });
+window.addEventListener('touchend', () => { mouseX = -1000; mouseY = -1000; });
+
+// ============ INIT ============
+initNodes();
+draw();
+
+// ============ STATUS BAR CLOCK ============
+function updateTime() {
+  const d = new Date();
+  const t = d.toUTCString().split(' ')[4];
+  document.getElementById('time').textContent = ' ' + t;
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// ============ FADE-IN OBSERVER ============
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+</script>
+
+</body>
+</html>
